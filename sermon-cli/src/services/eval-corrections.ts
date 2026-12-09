@@ -18,10 +18,15 @@ export type EvalCorrections = Record<number, { segments: Segment[]; reason: stri
 
 export const DEFAULT_EVAL_CORRECTIONS_FILE = path.resolve(__dirname, "../../eval-corrections.json");
 
-const correctionsSchema = z.record(
-  z.string().regex(/^\d+$/, "Keys must be sermon IDs"),
-  z.object({ segments: segmentsSchema, reason: z.string().min(1) })
-);
+// Keys are checked in superRefine rather than in the key schema: zod 4 reports a
+// bad record key only as "Invalid key in record" and drops the custom message.
+const correctionsSchema = z
+  .record(z.string(), z.object({ segments: segmentsSchema, reason: z.string().min(1) }))
+  .superRefine((entries, ctx) => {
+    for (const key of Object.keys(entries)) {
+      if (!/^\d+$/.test(key)) ctx.addIssue({ code: "custom", path: [key], message: "Keys must be sermon IDs" });
+    }
+  });
 
 /**
  * Reads the corrections file. A missing default file means no corrections;

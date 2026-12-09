@@ -48,12 +48,20 @@ export type Env = z.infer<typeof envSchema>;
 
 let cachedEnv: Env | null = null;
 
+/** One line per problem, saying "not set" for a missing variable. */
+export function describeEnvIssues(error: z.ZodError, input: Record<string, string | undefined>): string[] {
+  return error.issues.map((issue) => {
+    const key = issue.path.join(".");
+    return `${key}: ${input[key] === undefined ? "not set" : issue.message}`;
+  });
+}
+
 export function validateEnv(): Env {
   const result = envSchema.safeParse(process.env);
 
   if (!result.success) {
-    const missing = result.error.issues
-      .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
+    const missing = describeEnvIssues(result.error, process.env)
+      .map((line) => `  - ${line}`)
       .join("\n");
     console.error(`\nEnvironment validation failed:\n${missing}\n`);
     console.error("Copy .env.example to .env and fill in the values.\n");
