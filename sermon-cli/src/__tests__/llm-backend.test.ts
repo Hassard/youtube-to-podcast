@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { envSchema } from "../config/env";
+import { describeEnvIssues, envSchema } from "../config/env";
 import { preflightOllama, selectBackend } from "../services/llm-backend";
 
 const REQUIRED = {
@@ -106,5 +106,18 @@ describe("preflightOllama", () => {
     await expect(preflightOllama("http://x", "qwen3.8:27b")).rejects.toThrow(
       /"qwen3.8:27b" is not pulled \(have: a:1\).*ollama pull qwen3.8:27b/
     );
+  });
+});
+
+describe("env error messages", () => {
+  it("says a missing variable is not set, and explains a bad one", () => {
+    const { S3_BUCKET: _omit, ...input } = { ...REQUIRED, S3_ENDPOINT: "not a url" };
+    const result = envSchema.safeParse(input);
+    expect(result.success).toBe(false);
+    if (result.success) return;
+    expect(describeEnvIssues(result.error, input)).toEqual([
+      "S3_ENDPOINT: S3_ENDPOINT must be a valid URL",
+      "S3_BUCKET: not set",
+    ]);
   });
 });

@@ -33,4 +33,11 @@ describe("loadEvalCorrections", () => {
     expect(() => loadEvalCorrections(write("bad.json", "{"))).toThrow(/not valid JSON/);
     expect(() => loadEvalCorrections(write("shape.json", '{"x": {"segments": [], "reason": ""}}'))).toThrow(/invalid/);
   });
+
+  it("says which keys are not sermon IDs", () => {
+    const entry = '{"segments": [{"start": "00:01:00", "end": "00:02:00"}], "reason": "r"}';
+    expect(() => loadEvalCorrections(write("keys.json", `{"35": ${entry}, "abc": ${entry}}`))).toThrow(
+      /abc: Keys must be sermon IDs/
+    );
+  });
 });
