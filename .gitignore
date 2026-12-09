@@ -1,0 +1,10 @@
+node_modules
+.DS_Store
+.env
+.env.*
+!.env.example
+.worktrees/
+.wrangler/
+.eval-cache/
+CLAUDE.local.md
+.claude/settings.local.json

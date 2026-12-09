@@ -1,0 +1,16 @@
+# Copy to wrangler.toml (kept out of Git) and fill in your names, then:
+#   npx wrangler deploy
+# The Worker's address is https://<name>.<your-account-subdomain>.workers.dev.
+# It becomes your podcast feed's address, so don't rename the Worker once the
+# feed is submitted to Spotify and Apple Podcasts.
+name = "my-church-podcast"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "my-church-sermons"   # the R2 bucket sermon-cli uploads to (S3_BUCKET)
+
+[observability]
+enabled = true

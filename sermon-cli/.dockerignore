@@ -1,0 +1,9 @@
+# Only send what the Dockerfile copies.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!prisma/schema.prisma
+!src
+!sermon-entrypoint.sh
+src/__tests__

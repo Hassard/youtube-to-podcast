@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Optional: only for a PostgreSQL that runs in Kubernetes. Forwards the
+     cluster's Postgres Service to 127.0.0.1:__PORT__. kubectl port-forward exits
+     when the pod restarts or the connection drops; KeepAlive restarts it.
+     install.sh fills in the __PLACEHOLDERS__. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>__LABEL__</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__KUBECTL__</string>
+    <string>port-forward</string>
+    <string>-n</string>
+    <string>__NAMESPACE__</string>
+    <string>__SERVICE__</string>
+    <string>__PORT__:5432</string>
+    <string>--address</string>
+    <string>127.0.0.1</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>__HOME__</string>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:__HOME__/.local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/sermons/db-tunnel.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/sermons/db-tunnel.log</string>
+</dict>
+</plist>

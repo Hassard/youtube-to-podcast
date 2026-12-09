@@ -1,0 +1,9 @@
+{
+  "35": {
+    "segments": [
+      { "start": "00:13:15", "end": "00:15:50" },
+      { "start": "00:30:39", "end": "00:45:40" }
+    ],
+    "reason": "Reading starts at the announcement (13:16) per the rules; the published cut started after the find-your-place pause (13:50)"
+  }
+}

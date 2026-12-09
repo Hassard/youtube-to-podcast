@@ -1,0 +1,76 @@
+# Example: run `sermon-cli auto` hourly from Sunday 14:00 to Monday 09:00 in
+# Kubernetes. Adjust the namespace, image and times, then:
+#
+#   kubectl apply -f cronjob.example.yaml
+#
+# The settings come from a Secret named `sermon-automation` with the same keys
+# as .env (see sermon-cli/README.md#kubernetes). A cron schedule can't span
+# midnight, hence two CronJobs. Needs Kubernetes 1.27+ for timeZone.
+# Never run this and another schedule (launchd, cron) at the same time.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sermon-automation-sunday
+  namespace: sermons
+spec:
+  schedule: "0 14-23 * * 0"
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3000
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # the image's `node` user
+          containers:
+            - name: sermon-cli
+              image: ghcr.io/YOUR-GITHUB-USER/sermon-cli:latest   # build and push your own; see sermon-cli/README.md
+              envFrom:
+                - secretRef:
+                    name: sermon-automation
+              env:
+                - name: TZ
+                  value: Europe/London
+              resources:
+                requests: { cpu: 250m, memory: 512Mi }
+                limits: { memory: 2Gi }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sermon-automation-monday
+  namespace: sermons
+spec:
+  schedule: "0 0-9 * * 1"
+  timeZone: Europe/London
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3000
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000   # the image's `node` user
+          containers:
+            - name: sermon-cli
+              image: ghcr.io/YOUR-GITHUB-USER/sermon-cli:latest   # build and push your own; see sermon-cli/README.md
+              envFrom:
+                - secretRef:
+                    name: sermon-automation
+              env:
+                - name: TZ
+                  value: Europe/London
+              resources:
+                requests: { cpu: 250m, memory: 512Mi }
+                limits: { memory: 2Gi }

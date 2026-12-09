@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.mp3
+*.mp4
+*.mkv
+tmp/
+eval-corrections.json

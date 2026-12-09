@@ -1,0 +1,109 @@
+// sermon-cli's database schema. Apply it with `npx prisma migrate deploy`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id    Int     @id @default(autoincrement())
+  name  String
+  email String  @unique
+
+  @@map("users")  // Maps `User` model to `users` table in PostgreSQL
+}
+
+model Book {
+  id    Int     @id @default(autoincrement())
+  name String
+  enabled Boolean @default(true)
+  sermons Sermon[] @relation("SermonToBook")
+
+  @@map("books")  // Maps `Book` model to `books` table in PostgreSQL
+}
+
+model Church {
+  id    Int     @id @default(autoincrement())
+  name String
+  enabled Boolean @default(true)
+  sermons Sermon[] @relation("SermonToChurch")
+  speakers Speaker[] @relation("SpeakerToChurch")
+  series Series[] @relation("SeriesToChurch")
+  podcastFeed PodcastFeed?
+
+  @@map("churches")  // Maps `Church` model to `churches` table in PostgreSQL
+}
+
+model Speaker {
+  id    Int     @id @default(autoincrement())
+  name String
+  church Church @relation("SpeakerToChurch", fields: [church_id], references: [id])
+  church_id Int
+  enabled Boolean @default(true)
+  sermons Sermon[] @relation("SermonToSpeaker")
+
+  @@map("speakers")  // Maps `Speaker` model to `speakers` table in PostgreSQL
+}
+
+model Series {
+  id    Int     @id @default(autoincrement())
+  name String
+  church Church @relation("SeriesToChurch", fields: [church_id], references: [id])
+  church_id Int
+  enabled Boolean @default(true)
+  image_url String?
+  sermons Sermon[] @relation("SermonToSeries")
+
+  @@map("series")  // Maps `Series` model to `series` table in PostgreSQL
+}
+
+model Sermon {
+  id    Int     @id @default(autoincrement())
+  title String
+  speaker Speaker @relation("SermonToSpeaker", fields: [speaker_id], references: [id])
+  speaker_id Int
+  summary String
+  book Book @relation("SermonToBook", fields: [book_id], references: [id])
+  book_id Int
+  reference String
+  date  DateTime
+  church Church @relation("SermonToChurch", fields: [church_id], references: [id])
+  church_id Int
+  series Series @relation("SermonToSeries", fields: [series_id], references: [id])
+  series_id Int
+  enabled Boolean @default(true)
+
+  // Podcast fields
+  audio_url       String?
+  audio_file_size Int?
+  duration        Int?       // seconds
+  image_url       String?
+  youtube_url     String?
+  published_at    DateTime?
+  segments        Json?      // e.g. [{"start":"00:11:35","end":"00:13:23"}]
+
+  @@map("sermons")  // Maps `Sermon` model to `sermons` table in PostgreSQL
+}
+
+model PodcastFeed {
+  id          Int     @id @default(autoincrement())
+  church      Church  @relation(fields: [church_id], references: [id])
+  church_id   Int     @unique
+  title       String
+  description String
+  author      String
+  email       String
+  language    String  @default("en")
+  category    String
+  subcategory String?
+  image_url   String
+  feed_url    String?
+  website_url String?
+  explicit    Boolean @default(false)
+
+  @@map("podcast_feeds")
+}
