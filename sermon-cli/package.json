@@ -20,7 +20,7 @@
     "chalk": "^4.1.2",
     "commander": "^12.1.0",
     "dotenv": "^16.4.7",
-    "fast-xml-parser": "^4.5.1",
+    "fast-xml-parser": "^5.12.1",
     "inquirer": "^8.2.6",
     "mime-types": "^2.1.35",
     "node-id3": "^0.2.6",
